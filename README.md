@@ -143,16 +143,15 @@ This fork (`schrutesbeets/WallberryTheme`) tracks `delightedCrow/WallberryTheme`
 - `origin` → `https://github.com/schrutesbeets/WallberryTheme.git`
 - `upstream` → `https://github.com/delightedCrow/WallberryTheme.git`
 
-### Pulling Upstream Updates (run both steps in order)
+### Pulling Upstream Updates
 
-1. **Merge upstream and push to your fork (on Mac, inside `modules/WallberryTheme`):**
-   ```zsh
-   git fetch upstream && git merge upstream/master && git push origin master
-   ```
-2. **Pull onto the Raspberry Pi and restart MagicMirror (from Mac via the `magicmirror-pi` SSH host alias in `~/.ssh/config`):**
-   ```zsh
-   ssh magicmirror-pi "cd ~/MagicMirror/modules/WallberryTheme && git pull && pm2 restart MagicMirror"
-   ```
+Run this single command from your Mac inside `modules/WallberryTheme` (using the `magicmirror-pi` SSH host alias in `~/.ssh/config`):
+
+```zsh
+git fetch upstream && git merge upstream/master && git push origin master && ssh magicmirror-pi "cd ~/MagicMirror/modules/WallberryTheme && git pull && pm2 restart MagicMirror"
+```
+
+Because the commands are chained with `&&`, it stops on your Mac before pushing or touching the Pi if `git merge upstream/master` hits a conflict.
 
 ### Deploying Your Own WallberryTheme Edits
 
