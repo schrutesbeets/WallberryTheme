@@ -6,17 +6,26 @@
 .wbclock__zones {
   float: left;
   min-width: 200px;
-  max-width: 250px; }
+  margin-right: 40px; }
+  .wbclock__zones:last-child {
+    margin-right: 0; }
   .wbclock__zones .city {
     font-size: 27px;
     text-transform: uppercase;
     opacity: .6;
     margin-bottom: 10px; }
   .wbclock__zones .time {
-    font-size: 27px; }
+    font-size: 27px;
+    white-space: nowrap; }
   .wbclock__zones .ampm {
     font-size: 20px;
     padding-left: 3px; }
+  .wbclock__zones .temp-sep {
+    font-size: 22px;
+    opacity: .6;
+    padding: 0 6px; }
+  .wbclock__zones .temp {
+    font-size: 27px; }
 
 .wbclock .local {
   margin-right: 60px; }

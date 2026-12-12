@@ -11,10 +11,15 @@ Module.register("WB-clock",{
 		hourMinuteFormat: null,
 		dateTimeFormat: "dddd, MMMM Do",
 		localCityName: null,
-		otherCities: []
+		otherCities: [],
+		weatherApiKey: null,
+		units: config.units,
+		weatherUpdateInterval: 10 * 60 * 1000
 	},
 
 	updateTimer: null,
+	weatherTimer: null,
+	cityTemps: null,
 	// Define required scripts.
 	getScripts: function() {
 		return ["moment.js", "moment-timezone.js"];
@@ -38,12 +43,15 @@ Module.register("WB-clock",{
 		timeData.date = now.format(this.config.dateTimeFormat);
 		timeData.ampm = now.format("a");
 
-		for (var cityElem in this.config.otherCities) {
-			var city = {};
-			city.name = this.config.otherCities[cityElem].name;
-			let tz = this.config.otherCities[cityElem].timezone;
+		const temps = this.cityTemps || {};
+		for (let i = 0; i < this.config.otherCities.length; i++) {
+			const cityCfg = this.config.otherCities[i];
+			const city = {};
+			city.name = cityCfg.name;
+			const tz = cityCfg.timezone;
 			city.time = now.tz(tz).format(this.config.hourMinuteFormat);
 			city.ampm = now.tz(tz).format("a");
+			city.temp = Object.prototype.hasOwnProperty.call(temps, i) ? temps[i] : null;
 			timeData.cities.push(city);
 		}
 
@@ -53,13 +61,50 @@ Module.register("WB-clock",{
 		};
 	},
 
+	fetchCityTemperatures: function() {
+		if (!this.config.weatherApiKey || !Array.isArray(this.config.otherCities)) {
+			return;
+		}
+
+		for (let i = 0; i < this.config.otherCities.length; i++) {
+			const cityCfg = this.config.otherCities[i];
+			if (cityCfg.latitude == null || cityCfg.longitude == null) {
+				continue;
+			}
+
+			const units = cityCfg.units || this.config.units;
+			const url = `https://api.openweathermap.org/data/2.5/weather?lat=${encodeURIComponent(cityCfg.latitude)}&lon=${encodeURIComponent(cityCfg.longitude)}&units=${encodeURIComponent(units)}&appid=${encodeURIComponent(this.config.weatherApiKey)}`;
+
+			fetch(url)
+				.then(async (response) => {
+					let jsonData = null;
+					try {
+						jsonData = await response.json();
+					} catch (_e) {
+						jsonData = null;
+					}
+					if (response.ok && jsonData && jsonData.main && typeof jsonData.main.temp === "number") {
+						this.cityTemps[i] = Math.round(jsonData.main.temp);
+						this.updateDom();
+					} else {
+						const msg = (jsonData && jsonData.message) ? jsonData.message : `HTTP ${response.status}`;
+						Log.warn(`WB-clock: failed fetching weather for ${cityCfg.name}: ${msg}`);
+					}
+				})
+				.catch((error) => {
+					Log.warn(`WB-clock: network error fetching weather for ${cityCfg.name}: ${error.message}`);
+				});
+		}
+	},
+
 	start: function() {
 		Log.info("Starting module: " + this.name);
 
-		// Update clock every second
-		this.updateTimer = setInterval(() => {
-			this.updateDom();
-		}, 1000);
+		this.cityTemps = this.cityTemps || {};
+		clearInterval(this.updateTimer);
+		clearInterval(this.weatherTimer);
+		this.updateTimer = null;
+		this.weatherTimer = null;
 
 		// Set locale.
 		moment.locale(config.language);
@@ -74,15 +119,36 @@ Module.register("WB-clock",{
 				this.config.hourMinuteFormat = "HH:mm";
 			}
 		}
+
+		// Update clock every second
+		this.updateTimer = setInterval(() => {
+			this.updateDom();
+		}, 1000);
+
+		const hasCoordinates = Array.isArray(this.config.otherCities) &&
+			this.config.otherCities.some((cityCfg) => cityCfg.latitude != null && cityCfg.longitude != null);
+		if (this.config.weatherApiKey && hasCoordinates) {
+			this.fetchCityTemperatures();
+			const interval = Math.max(Number(this.config.weatherUpdateInterval) || (10 * 60 * 1000), 60 * 1000);
+			this.weatherTimer = setInterval(() => {
+				this.fetchCityTemperatures();
+			}, interval);
+		}
 	},
 
 	suspend: function() {
 		Log.info("Suspending WB-clock...");
 		clearInterval(this.updateTimer);
+		clearInterval(this.weatherTimer);
+		this.updateTimer = null;
+		this.weatherTimer = null;
 	},
 
 	resume: function() {
 		clearInterval(this.updateTimer);
+		clearInterval(this.weatherTimer);
+		this.updateTimer = null;
+		this.weatherTimer = null;
 		this.start();
 	},
 

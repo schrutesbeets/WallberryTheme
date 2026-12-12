@@ -8,7 +8,7 @@
 		{% for city in timeData.cities %}
 		<div class="wbclock__zones">
 			<div class="city">{{ city.name }}</div>
-			<div class="time">{{ city.time }}{% if config.timeFormat == 12 %}<span class="ampm">{{ city.ampm }}</span>{% endif %}
+			<div class="time">{{ city.time }}{% if config.timeFormat == 12 %}<span class="ampm">{{ city.ampm }}</span>{% endif %}{% if city.temp !== null %}<span class="temp-sep">/</span><span class="temp">{{ city.temp }}&deg;</span>{% endif %}
 			</div>
 		</div>
 		{% endfor %}
