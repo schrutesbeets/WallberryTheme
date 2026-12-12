@@ -130,3 +130,37 @@ Huge thanks to everyone who has contributed and made the WallberryTheme better!
 ## Changelog
 
 Visit the [Changelog file](CHANGELOG.md) to see the latest changes to the project :)
+
+## Fork Notes & Deployment Workflow
+
+This fork (`schrutesbeets/WallberryTheme`) tracks `delightedCrow/WallberryTheme` as `upstream` while preserving local customizations:
+
+- **`WB-weather`:** Uses OpenWeatherMap One Call API v3.0 in `WB-weather/providers/WB-openweathermap.js`.
+- **`WB-clock`:** Optionally renders current temperature alongside each entry in `otherCities` (e.g., `8:53 am / 85°`) using OpenWeatherMap `/data/2.5/weather` when `weatherApiKey` and `latitude`/`longitude` are configured in `config/config.js` (see [WB-clock/README.md](WB-clock/README.md)).
+
+### Remotes
+
+- `origin` → `https://github.com/schrutesbeets/WallberryTheme.git`
+- `upstream` → `https://github.com/delightedCrow/WallberryTheme.git`
+
+### Pulling Upstream Updates (run both steps in order)
+
+1. **Merge upstream and push to your fork (on Mac, inside `modules/WallberryTheme`):**
+   ```zsh
+   git fetch upstream && git merge upstream/master && git push origin master
+   ```
+2. **Pull onto the Raspberry Pi and restart MagicMirror (from Mac via the `magicmirror-pi` SSH host alias in `~/.ssh/config`):**
+   ```zsh
+   ssh magicmirror-pi "cd ~/MagicMirror/modules/WallberryTheme && git pull && pm2 restart MagicMirror"
+   ```
+
+### Deploying Your Own WallberryTheme Edits
+
+1. Commit and push from your Mac (`modules/WallberryTheme`):
+   ```zsh
+   git add -p && git commit -m "<message>" && git push origin master
+   ```
+2. Deploy to the Pi:
+   ```zsh
+   ssh magicmirror-pi "cd ~/MagicMirror/modules/WallberryTheme && git pull && pm2 restart MagicMirror"
+   ```
