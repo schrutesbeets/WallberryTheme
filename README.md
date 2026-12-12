@@ -138,6 +138,10 @@ This fork (`schrutesbeets/WallberryTheme`) tracks `delightedCrow/WallberryTheme`
 - **`WB-weather`:** Uses OpenWeatherMap One Call API v3.0 in `WB-weather/providers/WB-openweathermap.js`.
 - **`WB-clock`:** Optionally renders current temperature alongside each entry in `otherCities` (e.g., `8:53 am / 85°`) using OpenWeatherMap `/data/2.5/weather` when `weatherApiKey` and `latitude`/`longitude` are configured in `config/config.js` (see [WB-clock/README.md](WB-clock/README.md)).
 
+<p align="center">
+  <img src="screenshots/fork-layout.jpg" alt="Current WallberryTheme fork layout showing WB-clock city temperatures" width="420">
+</p>
+
 ### Remotes
 
 - `origin` → `https://github.com/schrutesbeets/WallberryTheme.git`
